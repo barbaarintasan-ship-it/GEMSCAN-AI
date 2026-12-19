@@ -174,13 +174,18 @@ export function dataRolesAt(
     else if (f.kind === "drainage") out.add("drainage");
   }
 
-  if ((pack.occurrences ?? []).some((o) => haversineM(at, { lat: o.lat, lng: o.lng }) <= radiusM)) {
-    out.add("occurrence");
-  }
+  const nearOcc = (pack.occurrences ?? []).filter((o) => haversineM(at, { lat: o.lat, lng: o.lng }) <= radiusM);
+  if (nearOcc.length > 0) out.add("occurrence");
   if ((pack.community ?? []).some((c) => haversineM(at, { lat: c.lat, lng: c.lng }) <= radiusM)) {
     out.add("community");
   }
-  if ((pack.associations ?? []).length > 0) out.add("association");
+  // Association data exists HERE only when a nearby occurrence's host rock is in
+  // the association table — the same keys the host-rock association provider
+  // reads. A non-empty table is not association data at every point on Earth.
+  const assocRocks = new Set((pack.associations ?? []).map((a) => a.host_rock_code?.toLowerCase()));
+  if (nearOcc.some((o) => (o.host_rocks ?? []).some((h) => assocRocks.has((h ?? "").trim().toLowerCase())))) {
+    out.add("association");
+  }
   // field, geochemistry, geophysics and remote_sensing are never in a pack.
   return out;
 }

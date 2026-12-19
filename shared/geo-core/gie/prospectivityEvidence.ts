@@ -352,6 +352,14 @@ export function prospectivityEvidence(
   for (const a of (opts.blindToOccurrences ? [] : ctx.commodityAssociations ?? [])) {
     const commodity = typeof a.commodity === "string" ? a.commodity : null;
     if (!commodity) continue;
+    // An association keyed off nearby occurrences' host rocks is occurrence-derived:
+    // hold it out under the same rule as the occurrences themselves, unless the
+    // geologist's own sample, or an occurrence outside the exclusion radius, also
+    // supplies the key. Associations without provenance are left as they were.
+    if (opts.excludeOccurrencesWithinM != null && Array.isArray(a.sourceDistancesM) && a.fromSample !== true) {
+      const limit = opts.excludeOccurrencesWithinM;
+      if (!(a.sourceDistancesM as unknown[]).some((d) => Number(d) >= limit)) continue;
+    }
     const w = typeof a.weight === "number" ? a.weight : 0.5;
     items.push({
       item: {

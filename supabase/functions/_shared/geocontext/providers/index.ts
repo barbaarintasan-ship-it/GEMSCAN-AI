@@ -8,6 +8,7 @@ import { makeCommunityProvider } from "./community.ts";
 import { makeMineralAssociationProvider } from "./mineralAssociation.ts";
 import { makeGeologicalKnowledgeProvider } from "./geologicalKnowledge.ts";
 import { makeStructuralGeologyProvider } from "./structuralGeology.ts";
+import { makeHostRockAssociationProvider } from "./hostRockAssociation.ts";
 
 export function buildProviders(gw: GeoDataGateway): GeoContextProvider[] {
   return [
@@ -17,6 +18,7 @@ export function buildProviders(gw: GeoDataGateway): GeoContextProvider[] {
     makeKnowledgeProvider(gw),
     makeGeologicalKnowledgeProvider(gw), // EMIE — rock/environment → commodity knowledge
     makeMineralAssociationProvider(gw),  // EMIE — mineral assemblage → interpreted system
+    makeHostRockAssociationProvider(gw), // nearby occurrences' host rocks → generic commodity priors (0162)
     makeCommunityProvider(gw),
   ];
 }
@@ -25,7 +27,7 @@ export function buildProviders(gw: GeoDataGateway): GeoContextProvider[] {
  * The providers that read the SPECIMEN, and never the place it was found.
  *
  * `buildProviders` above is the full engine and is deliberately untouched — the
- * `geocontext` endpoint and every exploration path still get all seven.
+ * `geocontext` endpoint and every exploration path get all eight.
  *
  * This subset exists for personal samples. The four left out — geology,
  * structuralGeology, occurrence, community — all answer questions about

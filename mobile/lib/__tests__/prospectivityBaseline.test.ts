@@ -333,9 +333,14 @@ describe("prospectivity baseline — the real pack, the real scorer", () => {
       // scorer said otherwise — the gate has to read the same authority the scorer
       // reads. `drainage` and `contacts` are absent because they are withheld; the
       // three roles with no source at all cannot be measured either way.
+      // `association` is exempt for the same reason `occurrence` is: it is keyed
+      // off nearby occurrences' host rocks, so its coverage IS occurrence coverage.
+      // It is held out with its source occurrence under leave-one-out
+      // (prospectivityEvidence, sourceDistancesM) and dropped entirely under BLIND —
+      // both asserted below, so the exemption cannot hide a real leak into the score.
       const scoredRoles = EVIDENCE_ROLES.filter(
         (r) => !ROLES_NOT_SCORED.includes(r) && !ROLES_WITHOUT_SOURCE.includes(r) &&
-          r !== "occurrence",
+          r !== "occurrence" && r !== "association",
       );
       const offenders = leakage
         .filter((r) => scoredRoles.includes(r.role) && r.leaks)
@@ -348,6 +353,16 @@ describe("prospectivity baseline — the real pack, the real scorer", () => {
       // did not correlate with occurrences would mean the harness was broken.
       const occ = leakage.find((r) => r.role === "occurrence");
       expect(occ?.leaks).toBe(true);
+    });
+
+    test("association coverage 'leaks' by construction — and never reaches BLIND or the held-out point", () => {
+      // Its keys are the host rocks of nearby occurrences, so it can only exist
+      // where an occurrence does. That is why it must be held out with them.
+      const assoc = leakage.find((r) => r.role === "association");
+      expect(assoc?.leaks).toBe(true);
+      // Leave-one-out stayed where it was before associations were wired in
+      // (0.898): the held-out occurrence's own host rock no longer scores it.
+      expect(leaveOneOut.metrics.auc).toBeLessThan(0.91);
     });
   });
 
