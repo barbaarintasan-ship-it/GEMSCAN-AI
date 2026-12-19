@@ -128,3 +128,14 @@ data/
 # Kotlin 2.0 build cache (Expo SDK 53)
 mobile/android/.kotlin/
 **/android/.kotlin/
+
+# ---- Build artifacts & marketing media (kept local, not in git) ----
+# Packaged payment-plugin zips are build outputs (the root /*.zip rule is
+# root-anchored and does not reach this subdir). Marketing screen recordings
+# (~1.5 GB, in subfolders) and generated narration audio are large binaries
+# that belong in asset storage, not git history. A bare marketing/*.mp4 would
+# NOT reach marketing/screen_recordings/**, hence the directory rule.
+gemscan-payment-plugin/*.zip
+marketing/screen_recordings/
+marketing/*.mp3
+marketing/*.mp4
