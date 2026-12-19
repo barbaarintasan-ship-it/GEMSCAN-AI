@@ -1,0 +1,432 @@
+<title>LuulScan — Geological Intelligence Gap Audit</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171a; --surface: #1b1f22; --surface-2: #20252a; --border: #2c3237;
+      --text: #e9e6e0; --text-muted: #9ba0a3; --text-faint: #6b7178;
+    }
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f4f0; --surface: #ffffff; --surface-2: #f0ede7; --border: #ddd7cc;
+      --text: #1d1b17; --text-muted: #6b6459; --text-faint: #93897a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171a; --surface: #1b1f22; --surface-2: #20252a; --border: #2c3237;
+    --text: #e9e6e0; --text-muted: #9ba0a3; --text-faint: #6b7178;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f4f0; --surface: #ffffff; --surface-2: #f0ede7; --border: #ddd7cc;
+    --text: #1d1b17; --text-muted: #6b6459; --text-faint: #93897a;
+  }
+  :root {
+    --accent: #c97a3d;
+    --accent-soft: rgba(201, 122, 61, 0.14);
+    --status-a: #5b9279; --status-a-soft: rgba(91, 146, 121, 0.16);
+    --status-b: #c9a227; --status-b-soft: rgba(201, 162, 39, 0.16);
+    --status-c: #b5544a; --status-c-soft: rgba(181, 84, 74, 0.16);
+    --status-n: #7c8288; --status-n-soft: rgba(124, 130, 136, 0.14);
+    --serif: Iowan Old Style, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    font-size: 15.5px; line-height: 1.6; margin: 0; padding: 0 20px 96px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .prose { max-width: 760px; }
+
+  header.masthead {
+    padding: 56px 0 28px; border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.15; margin: 0 0 12px; text-wrap: balance; letter-spacing: -0.01em;
+  }
+  .dek { color: var(--text-muted); font-size: 17px; max-width: 640px; margin: 0 0 22px; text-wrap: balance; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 22px; font-family: var(--mono); font-size: 12.5px; color: var(--text-faint); }
+  .meta-row b { color: var(--text-muted); font-weight: 600; }
+
+  section { padding: 44px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+  .section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px; }
+  .section-num { font-family: var(--mono); font-size: 13px; color: var(--accent); min-width: 26px; }
+  h2 {
+    font-family: var(--serif); font-weight: 500; font-size: 24px; margin: 0;
+    letter-spacing: -0.005em; text-wrap: balance;
+  }
+  h3 { font-family: var(--sans); font-weight: 700; font-size: 14px; margin: 26px 0 10px; color: var(--text); }
+  p { margin: 0 0 14px; }
+  .prose p, .prose li { color: var(--text); }
+  .note { color: var(--text-muted); font-size: 14px; }
+
+  /* status pills */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono);
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; padding: 2px 8px 3px;
+    border-radius: 100px; white-space: nowrap; line-height: 1.5;
+  }
+  .pill-a { background: var(--status-a-soft); color: var(--status-a); }
+  .pill-b { background: var(--status-b-soft); color: var(--status-b); }
+  .pill-c { background: var(--status-c-soft); color: var(--status-c); }
+  .pill-n { background: var(--status-n-soft); color: var(--status-n); }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 20px; padding: 14px 18px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 26px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+
+  /* matrix table */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 1180px; font-size: 13.3px; }
+  thead th {
+    text-align: left; font-family: var(--sans); font-weight: 700; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint);
+    background: var(--surface-2); padding: 12px 14px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  td.num { font-family: var(--mono); color: var(--text-faint); font-variant-numeric: tabular-nums; }
+  td.cap { font-weight: 600; min-width: 190px; }
+  td.small { color: var(--text-muted); font-size: 12.8px; min-width: 220px; }
+
+  /* card lists */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; border-left: 3px solid var(--accent);
+  }
+  .card.strong { border-left-color: var(--status-a); }
+  .card.missing { border-left-color: var(--status-c); }
+  .card h4 { margin: 0 0 8px; font-size: 14.5px; font-family: var(--sans); font-weight: 700; }
+  .card ul { margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 13.6px; }
+  .card li { margin-bottom: 6px; }
+  .card li:last-child { margin-bottom: 0; }
+  .card code, p code, li code { font-family: var(--mono); font-size: 0.92em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+
+  ul.plain { margin: 0; padding-left: 20px; }
+  ul.plain li { margin-bottom: 10px; }
+
+  /* phase timeline */
+  .phase-list { display: flex; flex-direction: column; gap: 0; }
+  .phase {
+    display: grid; grid-template-columns: 84px 1fr; gap: 18px; padding: 18px 0;
+    border-top: 1px solid var(--border);
+  }
+  .phase:first-child { border-top: none; }
+  .phase-tag { font-family: var(--mono); font-size: 12px; color: var(--accent); padding-top: 2px; }
+  .phase-body h4 { margin: 0 0 6px; font-size: 15px; font-family: var(--sans); font-weight: 700; }
+  .phase-body p { margin: 0; color: var(--text-muted); font-size: 13.8px; }
+  .complexity {
+    display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.04em; padding: 2px 8px; border-radius: 100px; border: 1px solid var(--border); color: var(--text-faint);
+  }
+
+  .complexity-table { width: 100%; border-collapse: collapse; font-size: 13.6px; }
+  .complexity-table td, .complexity-table th { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  .complexity-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint); }
+  .clevel { font-family: var(--mono); font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 100px; }
+  .clevel.low { background: var(--status-a-soft); color: var(--status-a); }
+  .clevel.med { background: var(--status-b-soft); color: var(--status-b); }
+  .clevel.high { background: rgba(201,122,61,0.16); color: var(--accent); }
+  .clevel.vhigh { background: var(--status-c-soft); color: var(--status-c); }
+
+  .callout {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 20px; font-size: 13.8px; color: var(--text-muted); margin: 18px 0;
+  }
+  .callout b { color: var(--text); }
+  .callout.correction { border-color: var(--status-b); background: var(--status-b-soft); }
+  .callout.correction b { color: var(--status-b); }
+
+  footer { padding-top: 40px; color: var(--text-faint); font-size: 12.5px; font-family: var(--mono); }
+  a { color: var(--accent); }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">LuulScan — Architectural Gap Audit</p>
+    <h1>From Prospectivity Engine to AI Geologist</h1>
+    <p class="dek">A section-by-section audit of the live codebase and production schema against the 32-part Geological Intelligence Transformation specification. Inspection only — no code, migrations, or deployments in this pass.</p>
+    <div class="meta-row">
+      <span><b>Scope</b> mobile + supabase/functions + shared/geo-core + production DB</span>
+      <span><b>Method</b> 5 parallel deep-read agents + 1 direct live-DB verification</span>
+      <span><b>Baseline</b> Phases 1–9 (production, verified) — not re-litigated unless disproven</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-head"><h2>Reading the matrix</h2></div>
+    <div class="prose">
+      <p class="note">Every row below was checked against the actual file, table, or migration named — not inferred from the product vision. Where a capability is graded lower than the spec's ambition, the gap is the point, not a criticism of Phases 1–9, which remain the correct foundation to extend.</p>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="pill pill-a"><span class="pill-dot"></span>A</span> Implemented</div>
+      <div class="legend-item"><span class="pill pill-b"><span class="pill-dot"></span>B</span> Partial</div>
+      <div class="legend-item"><span class="pill pill-c"><span class="pill-dot"></span>C</span> Not implemented</div>
+      <div class="legend-item"><span class="pill pill-n"><span class="pill-dot"></span>—</span> Principle / not a gradable capability</div>
+      <div class="legend-item">D data · E algorithm · F AI · G UI · H multiple</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">01</span><h2>32-section status matrix</h2></div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Section</th><th>Status</th><th>Existing implementation</th><th>Missing capability</th><th>Dependency</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="cap">Real geological targeting layer</td><td><span class="pill pill-b">B</span></td><td class="small">TargetingEngine scores an H3 cell with real evidence + reasons (<code>targetAt</code>/<code>rank</code>)</td><td class="small">No unified "Target" object bundling model, negative evidence, comparables, coverage</td><td class="small">E+G</td></tr>
+          <tr><td class="num">2</td><td class="cap">Commodity-specific reasoning</td><td><span class="pill pill-b">B</span></td><td class="small"><code>commodityModel.ts</code>: 5 role-multiplier branches by deposit family, 24 seeded commodities</td><td class="small">Reasoning is 1 formula + ≤5 branches, not distinct per-deposit-style logic</td><td class="small">D+E</td></tr>
+          <tr><td class="num">3</td><td class="cap">Geological deposit models</td><td><span class="pill pill-b">B</span></td><td class="small"><code>geo.commodity_profile</code>, <code>geo_knowledge_rule</code>, <code>deposit_style</code> — host rocks, alteration, tectonic setting as text</td><td class="small">No geochemical/geophysical-signature or negative-indicator columns</td><td class="small">D+E</td></tr>
+          <tr><td class="num">4</td><td class="cap">Compare areas, not just score</td><td><span class="pill pill-c">C</span></td><td class="small">Ranked sort order (<code>rank()</code>)</td><td class="small">No "why A beats B" comparative reasoning, deterministic or AI</td><td class="small">E+F</td></tr>
+          <tr><td class="num">5</td><td class="cap">Geological analog / pattern matching</td><td><span class="pill pill-c">C</span></td><td class="small">Nearest-occurrence proximity only (<code>occurrence.ts</code>)</td><td class="small">Zero code compares two locations' geology for similarity</td><td class="small">E</td></tr>
+          <tr><td class="num">6</td><td class="cap">Satellite / remote-sensing intelligence</td><td><span class="pill pill-b">B</span>/<span class="pill pill-c">C</span></td><td class="small">DEM→lineament extraction is real pixel processing (offline pipeline, Somalia); Esri imagery is a basemap tile</td><td class="small">Zero spectral/band analysis of Sentinel/Landsat; "remote sensing" evidence is a free-text form</td><td class="small">D+E</td></tr>
+          <tr><td class="num">7</td><td class="cap">Structural geology intelligence</td><td><span class="pill pill-b">B</span></td><td class="small">Real proximity + fault×contact intersection detection (<code>intersectionsOf</code>)</td><td class="small">No density/orientation reasoning; trend_deg captured but never read; no tier-by-provenance</td><td class="small">E</td></tr>
+          <tr><td class="num">8</td><td class="cap">Negative evidence</td><td><span class="pill pill-b">B</span></td><td class="small">Solo: full positive/negative noisy-OR split, damping ceiling, "confirmed absent" UI</td><td class="small">Team: zero — <code>teamIntegratedEvidence.ts</code> never sets <code>polarity</code></td><td class="small">E</td></tr>
+          <tr><td class="num">9</td><td class="cap">Data completeness</td><td><span class="pill pill-b">B</span></td><td class="small">Solo: <code>EvidenceCoverage</code> computed, shown in UI + AI prompt</td><td class="small">Team: <code>score-mission-cells</code> response has no coverage field; caveat is a static string</td><td class="small">E</td></tr>
+          <tr><td class="num">10</td><td class="cap">Public / historical geological data</td><td><span class="pill pill-b">B</span></td><td class="small">USGS MRDS (159 occurrences), Macrostrat CGMW (static grid), <code>geo.structural_feature</code> — <b>confirmed loaded live, 6,000 rows</b> (see correction below)</td><td class="small">Static one-time loads, no live API sync; no broader historical-report search</td><td class="small">D</td></tr>
+          <tr><td class="num">11</td><td class="cap">AI geologist — reasoning layer</td><td><span class="pill pill-b">B</span></td><td class="small">Solo <code>missionPrompt.ts</code> carries ~14 of 18 target fields (geology, terrain, drainage, negative evidence, coverage, verification state, …)</td><td class="small">Occurrences + mineral associations absent from EVERY AI context; Team's cell-synthesis deliberately excludes structural/terrain/lithology</td><td class="small">F+E</td></tr>
+          <tr><td class="num">12</td><td class="cap">AI must generate targets</td><td><span class="pill pill-c">C</span></td><td class="small">All 4 AI call sites narrate a target/sample already selected by deterministic code — by design (firewall)</td><td class="small">No AI call site can propose a new candidate location</td><td class="small">F+E+G</td></tr>
+          <tr><td class="num">13</td><td class="cap">Target geometry</td><td><span class="pill pill-b">B</span></td><td class="small">Real PostGIS <code>MultiPolygon</code> column, populated on every area</td><td class="small">Always a generic k-ring hex envelope, never evidence-shaped (corridor/cluster)</td><td class="small">E</td></tr>
+          <tr><td class="num">14</td><td class="cap">"Take me there" field guidance</td><td><span class="pill pill-b">B</span></td><td class="small">Distance/bearing/compass/arrival/target-locking: real, tested, offline-capable</td><td class="small">No commodity-specific "what to inspect" checklist surfaced on arrival</td><td class="small">G+E</td></tr>
+          <tr><td class="num">15</td><td class="cap">Explanation must be geological</td><td><span class="pill pill-b">B</span></td><td class="small">Reports cite specific evidence + distances ("Fault … 1,224 m away"), not generic AI copy</td><td class="small">Comparative language ("stronger than surrounding terrain") has nothing to compute from yet (see #4)</td><td class="small">depends on #4</td></tr>
+          <tr><td class="num">16</td><td class="cap">Evidence graph / traceability</td><td><span class="pill pill-b">B</span></td><td class="small">Solo per-sample: full graph (<code>assessment_conclusion/evidence/edge</code>)</td><td class="small">Team per-cell: <code>target.evidence</code> computed then discarded — only the number is persisted</td><td class="small">E</td></tr>
+          <tr><td class="num">17</td><td class="cap">Human geologist review</td><td><span class="pill pill-b">B</span></td><td class="small">Solo per-sample: full accept/reject/needs-more-data workflow, live</td><td class="small">Team per-area: <code>area_status</code> enum exists, is <b>never written by any code path</b> — permanently 'new'</td><td class="small">E+G</td></tr>
+          <tr><td class="num">18</td><td class="cap">Learning-ready data model</td><td><span class="pill pill-b">B</span></td><td class="small">Solo: sample review/verification already captures outcome-shaped rows</td><td class="small">Team: no terminal "validated outcome" exists yet — blocked on #17</td><td class="small">depends on #17</td></tr>
+          <tr><td class="num">19</td><td class="cap">Calibration / vocabulary discipline</td><td><span class="pill pill-a">A</span></td><td class="small">"Probability" and score-like keys are named and stripped from AI output (2 of 4 sites explicitly, 2 implicitly by type)</td><td class="small">—</td><td class="small">—</td></tr>
+          <tr><td class="num">20</td><td class="cap">Performance architecture</td><td><span class="pill pill-a">A</span></td><td class="small">Fixed this session: 58 RLS policies, 53 unindexed FKs, N+1 queries, a duplicate geo-context fetch, unbounded lists</td><td class="small">New capabilities below will need the same discipline applied as they're built</td><td class="small">—</td></tr>
+          <tr><td class="num">21</td><td class="cap">Offline / online split</td><td><span class="pill pill-a">A</span></td><td class="small">Solo: fully offline nav/scoring/caching, verified. Team: correctly online-only (server-authoritative by design)</td><td class="small">—</td><td class="small">—</td></tr>
+          <tr><td class="num">22</td><td class="cap">Somalia-first design</td><td><span class="pill pill-a">A</span></td><td class="small">Every dataset is Somalia-scoped; core engine takes lat/lng with no hardcoded Somalia logic</td><td class="small">—</td><td class="small">—</td></tr>
+          <tr><td class="num">23</td><td class="cap">Data quality / provenance</td><td><span class="pill pill-b">B</span></td><td class="small"><code>dataset_registry</code> (source/license/version), 3-tier verification status enforced server-side</td><td class="small">Resolution/coverage/limitations fields sparse; Team score output carries thin provenance</td><td class="small">E</td></tr>
+          <tr><td class="num">24</td><td class="cap">Target output format</td><td><span class="pill pill-c">C</span></td><td class="small">Every ingredient exists somewhere (score, reasons, coverage, evidence, narrative)</td><td class="small">Nothing assembles them into the one structured report shape the spec shows</td><td class="small">E+G</td></tr>
+          <tr><td class="num">25</td><td class="cap">Non-geologist UX entry point</td><td><span class="pill pill-c">C</span></td><td class="small">—</td><td class="small">No "I want to explore for gold" guided flow; current UX assumes mission/area/cell vocabulary</td><td class="small">G</td></tr>
+          <tr><td class="num">26</td><td class="cap">No single giant AI prompt</td><td><span class="pill pill-a">A</span></td><td class="small">Deterministic engine + narrowly-scoped AI calls on top, confirmed across all 4 sites</td><td class="small">—</td><td class="small">—</td></tr>
+          <tr><td class="num">27</td><td class="cap">Architectural gap audit</td><td><span class="pill pill-a">A</span></td><td class="small">This document</td><td class="small">—</td><td class="small">—</td></tr>
+          <tr><td class="num">28</td><td class="cap">Implement, don't just report</td><td><span class="pill pill-n">—</span></td><td class="small">A directive for the next phase, not a gradable capability</td><td class="small">—</td><td class="small">—</td></tr>
+          <tr><td class="num">29</td><td class="cap">Validation tests (22 requested)</td><td><span class="pill pill-b">B</span></td><td class="small">~9 of 22 already effectively proven (firewall tests, ROLES_NOT_SCORED, gatedTier, Phase 1–9 regression suite, multi-contributor)</td><td class="small">Remainder need capabilities (#4, #5, #24) that don't exist yet to test</td><td class="small">depends on #4,5,24</td></tr>
+          <tr><td class="num">30</td><td class="cap">End-to-end acceptance test</td><td><span class="pill pill-c">C</span></td><td class="small">Many individual links exist and work</td><td class="small">The 27-step chain doesn't run today — breaks at region-wide discovery, analog, full-package AI context, target review</td><td class="small">H</td></tr>
+          <tr><td class="num">31</td><td class="cap">Absolute do-not-cross boundaries</td><td><span class="pill pill-b">B</span></td><td class="small">2 of 4 AI sites have an explicit, named, logged reject-key firewall</td><td class="small">2 of 4 (<code>reasoning.ts</code>/<code>vision.ts</code>) rely on implicit type-safety only — safe today, less auditable</td><td class="small">E (small)</td></tr>
+          <tr><td class="num">32</td><td class="cap">Final objective</td><td><span class="pill pill-n">—</span></td><td class="small">Framing for the whole effort, not a gradable capability</td><td class="small">—</td><td class="small">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout correction">
+      <b>Correction caught during synthesis —</b> one research pass concluded <code>geo.structural_feature</code> is empty in production because no migration file's INSERT statements populate it. That is wrong: earlier this session I queried the live database directly and confirmed <b>6,000 real rows</b> (40 <code>fault</code> + 5,960 <code>lineament</code>), including a named, geometrically real fault ("Abbate 1994 mapped fault, Puntland/NE") 1.22 km from a tested point — the data arrived through a process outside the migration history a static file-read can see. Section 10's rating above reflects the verified live state, not the migration-only inference.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">02</span><h2>Already strong</h2></div>
+    <p class="note">Only capabilities directly demonstrated by the code — nothing aspirational.</p>
+    <div class="card-grid">
+      <div class="card strong"><h4>Deterministic core</h4><ul>
+        <li>One shared <code>TargetingEngine</code>, used by Solo and Team alike</li>
+        <li>Occurrence, association, community, geology-unit evidence — real, server-side</li>
+        <li>Structural fault evidence, wired this session, live-verified against a real fault</li>
+      </ul></div>
+      <div class="card strong"><h4>Commodity system</h4><ul>
+        <li>24 seeded commodity profiles with host rocks, alteration, tectonic setting</li>
+        <li>Deposit-family-conditioned scoring multipliers, clamped and audited</li>
+      </ul></div>
+      <div class="card strong"><h4>Navigation & field capture</h4><ul>
+        <li>Real distance/bearing/compass, arrival-radius scaled by GPS accuracy</li>
+        <li>Target locking with a logged switch-reason trail (a real past bug, fixed and tested)</li>
+        <li>Fully offline: GPS, scoring, caching all work with no network</li>
+      </ul></div>
+      <div class="card strong"><h4>Evidence discipline (Solo)</h4><ul>
+        <li>Negative evidence: real positive/negative noisy-OR split with a damping ceiling</li>
+        <li>Data-completeness coverage computed and shown, in UI and in the AI prompt</li>
+        <li>Full evidence graph per sample (conclusion → evidence → edge), queryable later</li>
+      </ul></div>
+      <div class="card strong"><h4>AI safety</h4><ul>
+        <li>Score/probability language is a named, stripped, logged reject-list at 2 of 4 AI call sites</li>
+        <li>No AI call site can set an authoritative score — proven structurally, not by convention</li>
+      </ul></div>
+      <div class="card strong"><h4>Platform hygiene (this session)</h4><ul>
+        <li>58 RLS policies and 53 unindexed foreign keys fixed and live-verified</li>
+        <li>A real duplicate-fetch bug in the shared engine removed, 72 tests confirm no behavior change</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">03</span><h2>Critical missing intelligence</h2></div>
+    <div class="card-grid">
+      <div class="card missing"><h4>Target generation</h4><ul>
+        <li>Nothing can discover candidate areas over a region — only rank neighbours of a point a human already picked</li>
+      </ul></div>
+      <div class="card missing"><h4>Geological analogues</h4><ul>
+        <li>Zero code compares two locations' geology for similarity — proximity to occurrences is the only "resemblance" signal</li>
+      </ul></div>
+      <div class="card missing"><h4>Team's Solo-parity gap</h4><ul>
+        <li>Negative evidence, data coverage, evidence graph, and human review all exist for Solo — <b>none exist for Team</b></li>
+        <li>This is the fastest win: porting, not building from zero</li>
+      </ul></div>
+      <div class="card missing"><h4>Remote-sensing intelligence</h4><ul>
+        <li>Satellite imagery is a basemap tile; "remote sensing evidence" is a human typing free text</li>
+        <li>Zero spectral/band analysis exists anywhere in the codebase</li>
+      </ul></div>
+      <div class="card missing"><h4>Comparative reasoning</h4><ul>
+        <li>Only a sorted list exists — no "why A over B" logic, deterministic or AI</li>
+      </ul></div>
+      <div class="card missing"><h4>Evidence-shaped geometry</h4><ul>
+        <li>Every target is a generic hexagon; none follow a fault corridor or occurrence cluster's actual shape</li>
+      </ul></div>
+      <div class="card missing"><h4>Non-geologist entry point</h4><ul>
+        <li>No "I want to explore for gold" flow — the app currently speaks mission/area/cell, not intent</li>
+      </ul></div>
+      <div class="card missing"><h4>Assembled target report</h4><ul>
+        <li>Every field the spec's example output wants exists somewhere; nothing bundles them into one object</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">04</span><h2>What each gap actually needs</h2></div>
+    <div class="prose">
+      <h3>External data required</h3>
+      <ul class="plain">
+        <li>Live Sentinel-2 / Landsat / ASTER band access, for any real spectral index (iron-oxide, clay, vegetation-masked alteration)</li>
+        <li>A broader historical exploration-report corpus — today's public data is USGS MRDS + one static Macrostrat grid + one structural dataset, nothing more</li>
+        <li>Authoritative geological literature to responsibly populate new geochemical/geophysical-signature and negative-indicator fields on <code>commodity_profile</code></li>
+      </ul>
+      <h3>New algorithms required</h3>
+      <ul class="plain">
+        <li>Deterministic geological analog scoring (lithology + commodity-compatible rock class + occurrence proximity — buildable from tables that already exist)</li>
+        <li>Structural density/orientation reasoning (fault count within radius; strike vs. regional trend — <code>trend_deg</code> is captured today and never read)</li>
+        <li>Evidence-shaped target polygon generation (corridor-following, not a fixed hex)</li>
+        <li>A deterministic "why A scores higher than B" diff function over each side's own evidence list</li>
+        <li>Region-wide candidate discovery — orchestrating many <code>rank()</code> calls over a grid, then clustering</li>
+      </ul>
+      <h3>AI reasoning required</h3>
+      <ul class="plain">
+        <li>Richer context packages on <em>every</em> AI call site — occurrences and mineral associations are absent from all four today</li>
+        <li>Narrating the new comparative-diff output in plain geological language once it exists</li>
+        <li>(Later, explicitly deferred by the spec) reviewing AI-proposed candidates once deterministic discovery exists — AI still never sets the score</li>
+      </ul>
+      <h3>UI/UX required</h3>
+      <ul class="plain">
+        <li>An arrival-time field checklist keyed to the target's commodity</li>
+        <li>A target/area accept-reject-modify screen for managers (Team) — the schema already has the column, nothing ever writes to it</li>
+        <li>A guided "I want to explore for X" entry flow for non-geologist users</li>
+        <li>An assembled Target Report screen matching the spec's exact output shape</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">05</span><h2>Smallest safe implementation plan</h2></div>
+    <p class="note">Sequential, each phase built entirely on top of Phases 1–9 — nothing here replaces the engine or duplicates scoring.</p>
+    <div class="phase-list">
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;10</div>
+        <div class="phase-body">
+          <h4>Close the Team/Solo parity gap</h4>
+          <p>Persist <code>mission_assignment.reasons</code> (evidence graph); wire <code>coverageFor()</code> into <code>score-mission-cells</code>'s response (data completeness); add confirmed-absent negative evidence to Team's structured evidence + <code>teamIntegratedEvidence.ts</code>; add occurrences + coverage + negative evidence to the cell-synthesis AI package. Every piece reuses code Solo already runs in production.</p>
+          <span class="complexity">reuses existing arithmetic</span>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;11</div>
+        <div class="phase-body">
+          <h4>Human review loop for Team targets</h4>
+          <p>A <code>review-area</code> RPC (mirrors <code>score_mission_cells</code>'s auth pattern) writing <code>exploration_area.status</code>, plus a minimal accept/reject screen. Closes the loop that currently dead-ends at Phase 8's number.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;12</div>
+        <div class="phase-body">
+          <h4>Deterministic area comparison</h4>
+          <p>A pure function diffing two cells' own <code>Scored[]</code> evidence lists into a structured "why A over B" — rule-based first, AI-narrated once the diff itself is trustworthy.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;13</div>
+        <div class="phase-body">
+          <h4>First geological analog signal</h4>
+          <p>Rock-class + commodity-compatible + occurrence-proximity match, as one new low-weight, gated evidence role — shared by Solo and Team, no new tables.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;14</div>
+        <div class="phase-body">
+          <h4>Assembled Target Report</h4>
+          <p>One endpoint/screen bundling score + reasons + coverage + negative evidence + analog + narrative into the spec's exact output shape. The ingredients all exist by this point; this phase is assembly, not invention.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;15</div>
+        <div class="phase-body">
+          <h4>Region-wide candidate generation</h4>
+          <p>The actual "target generation" capability — grid-scan + cluster over an area a manager draws, not a single point. Needs a product decision on scope/cost before starting.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;16</div>
+        <div class="phase-body">
+          <h4>Remote-sensing spectral intelligence</h4>
+          <p>Real Sentinel-2 band access, starting with exactly one index (e.g. an iron-oxide ratio), gated as a new evidence role the same way structural evidence was gated. Needs external data sourcing first.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-tag">Phase&nbsp;17</div>
+        <div class="phase-body">
+          <h4>Non-geologist guided UX</h4>
+          <p>"I want to explore for gold" entry flow, arrival-time field checklist, polish pass on the whole "take me there" experience.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">06</span><h2>Recommended next phase</h2></div>
+    <div class="prose">
+      <p><b>Phase 10 — close the Team/Solo parity gap.</b> Not started here; audit only.</p>
+      <p class="note">It's the lowest-risk work in the whole plan: every piece already runs in production for Solo, so Phase 10 is porting proven arithmetic to a second consumer, not inventing anything. It's also the prerequisite for almost everything after it — comparison (12), analogues (13), and the assembled report (14) all need coverage, negative evidence, and persisted reasons to exist on the Team side first.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">07</span><h2>Estimated implementation complexity</h2></div>
+    <table class="complexity-table">
+      <thead><tr><th>Capability</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr><td>Team evidence-graph persistence (reasons jsonb)</td><td><span class="clevel low">LOW</span></td></tr>
+        <tr><td>Team data-completeness (wire existing <code>coverageFor()</code>)</td><td><span class="clevel low">LOW</span></td></tr>
+        <tr><td>Team negative evidence (reuse Solo's arithmetic)</td><td><span class="clevel low">LOW</span></td></tr>
+        <tr><td>Firewall auditability gap (name the reasoning.ts/vision.ts reject-list)</td><td><span class="clevel low">LOW</span></td></tr>
+        <tr><td>Team review loop (RPC + minimal accept/reject UI)</td><td><span class="clevel med">MEDIUM</span></td></tr>
+        <tr><td>Richer AI context package (both platforms)</td><td><span class="clevel med">MEDIUM</span></td></tr>
+        <tr><td>Comparative "why A &gt; B" reasoning</td><td><span class="clevel med">MEDIUM</span></td></tr>
+        <tr><td>Geological analog matching (deterministic v1)</td><td><span class="clevel med">MEDIUM</span></td></tr>
+        <tr><td>Assembled Target Report format</td><td><span class="clevel med">MEDIUM</span></td></tr>
+        <tr><td>Non-geologist guided UX flow</td><td><span class="clevel med">MEDIUM</span></td></tr>
+        <tr><td>Evidence-shaped target geometry (corridor polygons)</td><td><span class="clevel high">HIGH</span></td></tr>
+        <tr><td>Region-wide candidate generation (discovery)</td><td><span class="clevel high">HIGH</span></td></tr>
+        <tr><td>Remote-sensing spectral intelligence (real band processing)</td><td><span class="clevel vhigh">VERY HIGH</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">08</span><h2>Architectural question, answered directly</h2></div>
+    <div class="prose">
+      <p><b>Yes</b> — the existing architecture is close enough that this transformation is achievable through incremental extensions, not a rewrite. No structural flaw was found. The deterministic engine, the commodity model, the evidence-role vocabulary, the AI firewall pattern, and the offline/online split are all sound and reused correctly by every phase proposed above.</p>
+      <p class="note">The gap is real but narrow: Team mode simply hasn't been given the same evidence-completeness Solo already has, target generation has never been attempted in either mode, and remote sensing has so far only ever been a picture, not a measurement. None of that requires touching <code>prospectivityEvidence.ts</code>'s validated core.</p>
+    </div>
+  </section>
+
+  <footer>Compiled from 5 parallel deep-read audits + 1 direct live-database verification · No code, migrations, or deployments in this pass</footer>
+</div>
