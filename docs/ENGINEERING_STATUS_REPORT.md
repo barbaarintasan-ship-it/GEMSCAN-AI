@@ -1,9 +1,33 @@
 # Luul Scan Enterprise — Engineering Status Report
+
+> ## ⏱️ CURRENT-STATE ADDENDUM — 2026-12-20 *(supersedes the figures below)*
+>
+> The body of this report is the **2026-07-27 snapshot** (migrations 0001–0058). It is kept for history but its counts are stale. The lines below are re-verified against the repository on **2026-12-20**, branch `perf/boot-freeze`, release **v1.38.26 (versionCode 153)**.
+>
+> **Verified health (re-run 2026-12-20):**
+> - **TypeScript** `tsc --noEmit` → **0 errors**.
+> - **Jest** → **1,503 tests / 110 suites — all passing** (was far smaller in July).
+> - **Android release build** (`bundleRelease`) → **BUILD SUCCESSFUL**, AAB `gemscan-v…1.38.26-vc153` produced; APK `1.38.25-vc152` also built.
+> - **ESLint** → 1 error (cosmetic: `jest` global undefined in `jest-setup.js`) + 252 style warnings; no functional defects. Only **1 `TODO`** in the whole `lib/app/components` tree (`backgroundSegmentation.ts`, optional).
+>
+> **Verified size (re-counted 2026-12-20):**
+> - **Migrations: 162** (`0001`–`0162`) — was 58. Newest: `0160` historical mineral record + georef queue, `0161` standard-scan lifetime consume, `0162` mineral-association priors.
+> - **Edge Functions: 41** (was ~21) — now include `analyze-mission`, `discover-region-targets`, `geocontext`, `score/generate-mission-cells`, `enterprise-*`, `estimate-value`, payment/webhook set, etc.
+> - **Mobile:** ~52 route screens, ~136 `lib` TS modules, 103 test files. Consumer product is shipping; exploration/geo-intelligence features (region scan, mission cells, lineaments, host-rock priors, prospectivity reports) now exist in-app — far beyond the "enterprise 0%" July line.
+>
+> **Open items as of 2026-12-20 (verified):**
+> 1. **`main` is stale.** `origin/main` last moved 2026-07-22; the working branch `perf/boot-freeze` is **254 commits ahead** and fully pushed to `origin/perf/boot-freeze` (backed up). `main` has not been updated to reflect 5 months of shipped work. *(Only the PR#1 merge-bubble commit `b6a2656` is missing from the working branch; all its content is present.)*
+> 2. **Supabase migration drift — production mismatch RESOLVED 2026-12-20; branch issue still open.** A `migration list --remote` revealed local `0106`–`0158` + `0161` were tracked on production only under timestamp IDs; fixed via `migration repair --status applied … --remote` (54 versions, no SQL re-run) — `0001`–`0162` now match both sides and `db push` is safe. **Separately**, the preview-branch `MIGRATIONS_FAILED` (`auth.users` trigger-privilege, environmental — NOT a SQL defect; prod has all 162 healthy) remains open pending the Option 0/A decision. See `MIGRATION_REPLAY_DRIFT_REPAIR_PROPOSAL.md` resolution log.
+> 3. **Historical georeferencing is preparation-only.** No coordinates written, no geometry inserted (`HISTORICAL_GEOREFERENCING_PLAN.md`); awaiting owner-approved steps.
+> 4. Deployment state of edge functions / `db push` against production is **not re-verified in this pass** (requires Supabase access, unavailable here).
+>
+> ---
+
 *Generated 2026-07-27 · strictly from the current repository (migrations 0001–0058, code, tests, docs). No plans/assumptions counted as done.*
 
 ---
 
-## 1. Executive Summary
+## 1. Executive Summary *(2026-07-27 snapshot — see addendum above for current state)*
 - **Overall enterprise-project completion: ~38%.** The **foundation is essentially finished; the operating platform is barely started.**
 - **Maturity:** Foundation-complete. Database + security = production-grade and frozen; runtime services = 2 of ~10 Edge Functions; no data loaded; nothing deployed to production.
 - **Could it operate today?** The **consumer app operates today** (scanning, valuation, website-based payments — pre-existing product on `main`). The **Enterprise platform cannot serve real users today**: only a status endpoint (`enterprise-context`) and the GeoContext engine exist as runtime; no sample/verification/mission/provisioning APIs; no enterprise mobile UI; no reference data loaded; not deployed.

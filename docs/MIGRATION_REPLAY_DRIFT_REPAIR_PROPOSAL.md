@@ -1,6 +1,16 @@
 # Migration-Replay Drift — Root Cause & Repair Proposal
 
-**Status: PROPOSAL. No production writes, no migration-history edits, no tracking repair have been performed. This is investigation + design only.**
+> ## ✅ RESOLUTION LOG — 2026-12-20
+>
+> Two **distinct** drifts existed; disambiguating them here:
+>
+> 1. **Production migration-history ID mismatch (RESOLVED 2026-12-20).** A `supabase migration list --remote` against production (`znqkzgswvhbkhxldbbld`) showed local files `0106`–`0158` + `0161` as **local-only**, while the same content was tracked on production under **55 timestamp-named rows** (`20260817…`–`20260929…`) — i.e. the Aug–Sep work was applied to prod under timestamp IDs but the repo renumbered it to sequential IDs. Schema presence was confirmed read-only (`geo.gis_layer_status` from 0106 and `public.consume_standard_scan` from 0161 both exist on prod). Fixed by **`supabase migration repair --status applied 0106…0158 0161 --remote`** (54 versions marked applied, **no SQL re-run**). Post-repair `migration list --remote` shows `0001`–`0162` matched on both sides. **`supabase db push` is now safe.** The 55 timestamp rows remain as harmless historical duplicates (remote-only; `db push` never reverts them) — intentionally left as-is.
+>
+> 2. **Preview-branch `MIGRATIONS_FAILED` (STILL OPEN).** The `auth.users` trigger-privilege issue analysed below is a *separate* problem affecting only Supabase preview branches, not production or the app. Unchanged by the 2026-12-20 repair. Still pending the Option 0 / Option A decision in §4.
+>
+> ---
+
+**Status: PROPOSAL (for the branch issue in §2+). The production history mismatch is now RESOLVED — see the resolution log above.**
 Prepared 2026-09-29 on branch `perf/boot-freeze`.
 
 ---
