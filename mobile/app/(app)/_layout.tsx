@@ -56,6 +56,10 @@ export default function AppLayout() {
       <Stack.Screen name="edit-profile" options={{ title: "Edit Profile" }} />
       <Stack.Screen name="account" options={{ title: "Account" }} />
       <Stack.Screen name="scan" options={{ headerShown: false }} />
+      {/* Offline Area Pack (Field-Trip Readiness F1) — pull a region's map backdrop
+          onto the phone before leaving signal. Reached from a mission/area with the
+          area bounds passed as w,s,e,n params. */}
+      <Stack.Screen name="offline-area" options={{ title: "Offline Area" }} />
       {/* Enterprise owner beta (Sprint 4.2) — hidden entry point, gated to the
           owner allowlist on the client and enforced by requireEnterprise server-side. */}
       {/* The map workspace. Headerless: it draws its own bar over the ground

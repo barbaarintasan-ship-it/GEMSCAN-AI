@@ -102,6 +102,9 @@ export const TILE_SOURCE_IDS = Object.keys(SOURCES) as TileSourceId[];
 
 export const isOverlaySource = (id: TileSourceId): boolean => SOURCES[id].overlay;
 
+/** The deepest zoom a source actually publishes — past it the service only 404s. */
+export const maxZoomFor = (id: TileSourceId): number => SOURCES[id].maxZoom;
+
 const DIR = `${FileSystem.cacheDirectory}sat-tiles/`;
 
 /**
@@ -175,6 +178,18 @@ export function zoomForResolution(metresPerPx: number, lat: number, source?: Til
   const z = Math.round(Math.log2((EQUATOR_MPP_Z0 * cos) / metresPerPx));
   const max = source ? SOURCES[source].maxZoom : 17;
   return Math.max(3, Math.min(max, z));
+}
+
+/**
+ * How many tiles cover a box at a zoom — the count alone, without materialising
+ * the list. Used to size an offline area pack (tens of thousands of tiles across
+ * a zoom range) where building every `Tile` object just to count them would be
+ * wasteful. Same Web Mercator maths as `tilesFor`, so the two never disagree.
+ */
+export function tileCountFor(bbox: [number, number, number, number], z: number): number {
+  const x0 = lngToX(bbox[0], z), x1 = lngToX(bbox[2], z);
+  const y0 = latToY(bbox[3], z), y1 = latToY(bbox[1], z);
+  return Math.max(0, x1 - x0 + 1) * Math.max(0, y1 - y0 + 1);
 }
 
 /** Tiles covering a box, in the order they should be fetched (centre outward). */

@@ -7,7 +7,7 @@
 // with a "Navigate" deep link into the phone's own Maps app answers "where do
 // I go" without building new map-rendering infrastructure.
 import React, { useCallback, useState } from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator, Linking } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator, Linking, Alert } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,7 +20,8 @@ import {
   type MyMission, type Assignment,
 } from "../../../lib/enterprise/missions";
 import { supabase } from "../../../lib/supabase";
-import { cellCentre } from "../../../lib/geo/h3";
+import { cellCentre, cellsBbox } from "../../../lib/geo/h3";
+import { padBbox } from "../../../lib/geo/tileCache";
 
 type MissionBlock = { mine: MyMission; cells: Assignment[] };
 
@@ -75,6 +76,26 @@ export default function MyMissionScreen() {
     });
   }
 
+  // Field-Trip Readiness F1: size the offline map pack from the assigned cells'
+  // real boundaries, padded so the ground just off the cells is covered too, and
+  // hand it to the offline-area screen. Pulling the backdrop before leaving signal
+  // is what makes the map usable somewhere like Cal Madow.
+  function prepareOffline(name: string, cells: Assignment[]) {
+    const box = cellsBbox(cells.map((c) => c.target_h3));
+    if (!box) {
+      Alert.alert(
+        so ? "Lama diyaarin karo" : "Cannot prepare",
+        so ? "Aaggan weli goobo H3 sax ah ma laha." : "This mission has no valid H3 cells yet.",
+      );
+      return;
+    }
+    const [w, s, e, n] = padBbox(box, 0.15);
+    router.push({
+      pathname: "/(app)/offline-area",
+      params: { w: String(w), s: String(s), e: String(e), n: String(n), label: name },
+    });
+  }
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -104,6 +125,17 @@ export default function MyMissionScreen() {
               {mine.mission.description ? (
                 <Text style={styles.missionDesc}>{mine.mission.description}</Text>
               ) : null}
+
+              {cells.length > 0 && (
+                <Button
+                  title={so ? "Diyaari khariidadda offline" : "Prepare offline map"}
+                  variant="outline"
+                  size="sm"
+                  icon={<Ionicons name="cloud-download-outline" size={15} color={colors.gold} />}
+                  onPress={() => prepareOffline(mine.mission.name, cells)}
+                  style={styles.offlineBtn}
+                />
+              )}
 
               {cells.length === 0 ? (
                 <Text style={styles.noCells}>
@@ -169,6 +201,7 @@ const styles = StyleSheet.create({
   roleBadgeText: { color: colors.gold, fontSize: 11, fontWeight: "800", textTransform: "capitalize" },
   missionDesc: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   noCells: { color: colors.textFaint, fontSize: 12, fontStyle: "italic" },
+  offlineBtn: { alignSelf: "flex-start" },
   cellCard: { gap: spacing.sm },
   cellTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   cellId: { color: colors.text, fontSize: 13, fontWeight: "700", flex: 1 },
