@@ -19,6 +19,7 @@ import { Card } from "../../../../components/ui/Card";
 import { Button } from "../../../../components/ui/Button";
 import { SectionLabel } from "../../../../components/ui/SectionLabel";
 import { supabase } from "../../../../lib/supabase";
+import { cellCentre } from "../../../../lib/geo/h3";
 import {
   fetchMissionAssignments, fetchMissionContributors, fetchMissionAreas,
   addMissionContributor, assignCells, unassignMissionCellContributor,
@@ -521,6 +522,17 @@ export default function ManagerMissionScreen() {
                   </Pressable>
                   {isOpen && (
                     <View style={styles.assignSection}>
+                      <Button
+                        title={so ? "Ku tus khariidadda" : "View on map"}
+                        variant="outline"
+                        size="sm"
+                        icon={<Ionicons name="map-outline" size={15} color={colors.gold} />}
+                        onPress={() => {
+                          const { lat, lng } = cellCentre(group.targetH3);
+                          router.push({ pathname: "/(app)/explore", params: { lat: String(lat), lng: String(lng) } });
+                        }}
+                        style={styles.viewMapBtn}
+                      />
                       {group.integratedScore != null && (
                         <View style={styles.integratedRow}>
                           <Text style={styles.integratedLabel}>
@@ -673,6 +685,7 @@ const styles = StyleSheet.create({
   bandModerate: { color: colors.gold },
   bandHigh: { color: colors.gold },
   assignSection: { gap: 4, paddingTop: spacing.xs },
+  viewMapBtn: { alignSelf: "flex-start", marginBottom: spacing.sm },
   integratedRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     backgroundColor: colors.goldSoft, borderRadius: radius.md, borderWidth: 1, borderColor: colors.goldBorder,

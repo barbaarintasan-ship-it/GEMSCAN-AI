@@ -231,8 +231,25 @@ export default function ExplorationSurface() {
 
   useFocusEffect(React.useCallback(() => { fold(takeAnalysedSample()); }, [fold]));
 
-  const { analysed } = useLocalSearchParams<{ analysed?: string }>();
+  const { analysed, lat: focusLat, lng: focusLng } = useLocalSearchParams<{ analysed?: string; lat?: string; lng?: string }>();
   React.useEffect(() => { fold(analysed); }, [analysed, fold]);
+
+  // A point handed in from a mission ("View on map"): once the session is
+  // running, centre the OFFLINE map on it and read the geology there, so a
+  // ranked cell can be seen on the ground it sits on. Runs once — later GPS
+  // movement is never overridden. The offline tiles (Area Pack) back it.
+  const focusApplied = React.useRef(false);
+  React.useEffect(() => {
+    if (focusApplied.current || !w.running) return;
+    const la = Number(focusLat), lo = Number(focusLng);
+    if (!Number.isFinite(la) || !Number.isFinite(lo)) return;
+    focusApplied.current = true;
+    actions.inspectAt(la, lo);
+    // The scene rebuilds around the new centre asynchronously; put the camera on
+    // the point once it has settled so the map opens looking straight at it.
+    const id = setTimeout(() => w.mapRef.current?.centreOn(la, lo), 500);
+    return () => clearTimeout(id);
+  }, [w.running, focusLat, focusLng, actions, w.mapRef]);
 
   /**
    * FIELD DIAGNOSTICS — every value read from the live app, never derived here.

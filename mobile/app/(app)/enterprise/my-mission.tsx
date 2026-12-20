@@ -69,6 +69,13 @@ export default function MyMissionScreen() {
     Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
   }
 
+  // Open the in-app OFFLINE map centred on this cell (works with no signal using
+  // the downloaded Area Pack), rather than the external Google Maps above.
+  function viewOnMap(cell: string) {
+    const { lat, lng } = cellCentre(cell);
+    router.push({ pathname: "/(app)/explore", params: { lat: String(lat), lng: String(lng) } });
+  }
+
   function submitEvidence(missionId: string, cell: string) {
     router.push({
       pathname: "/(app)/enterprise/new-sample",
@@ -157,6 +164,12 @@ export default function MyMissionScreen() {
                         </Text>
                       ) : null}
                       <View style={styles.cellActions}>
+                        <Button
+                          title={so ? "Khariidad" : "Map"}
+                          variant="outline" size="sm"
+                          icon={<Ionicons name="map-outline" size={15} color={colors.gold} />}
+                          onPress={() => viewOnMap(c.target_h3)}
+                        />
                         <Button
                           title={so ? "U jeeso" : "Navigate"}
                           variant="outline" size="sm"
