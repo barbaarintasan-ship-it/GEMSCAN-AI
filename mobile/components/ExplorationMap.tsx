@@ -1532,7 +1532,16 @@ cv.addEventListener("touchcancel", endTouch, {passive:false});
 // ── Commands from the app ─────────────────────────────────────────────────
 function follow(){
   if (followMe && LIVE.position){
-    cam.x = wx(LIVE.position.lng); cam.y = wy(LIVE.position.lat);
+    var p = LIVE.position;
+    // Don't yank the camera to a fix that sits OUTSIDE the scene currently drawn.
+    // When a ranked cell elsewhere is opened via "View on map", the scene is
+    // built around that cell and the viewer's own fix is far outside it — the
+    // inspected ground must stay framed rather than snapping to the GPS dot. A
+    // 10% margin keeps normal walking (the viewer sits inside its own scene)
+    // following exactly as before. Self-scaling: no magic distance.
+    var b = SCENE.bbox, mx = (b[2]-b[0])*0.1, my = (b[3]-b[1])*0.1;
+    if (p.lng < b[0]-mx || p.lng > b[2]+mx || p.lat < b[1]-my || p.lat > b[3]+my) return;
+    cam.x = wx(p.lng); cam.y = wy(p.lat);
   }
 }
 // A GPS fix and a compass reading arrive through this SAME call (see the React
