@@ -123,11 +123,18 @@ export interface MapLive {
   overlayTiles: CachedTile[];
   /** A tapped feature's location, so the map can mark what the sheet describes. */
   selected: { lat: number; lng: number } | null;
+  /**
+   * True while the user is inspecting a point elsewhere (a ranked cell opened
+   * via "View on map"). The camera must then stay on the inspected ground and
+   * NOT snap to a GPS fix that lands in a different region.
+   */
+  inspecting: boolean;
 }
 
 export const EMPTY_LIVE: MapLive = {
   position: null, headingDeg: null, target: null,
   track: [], waypoints: [], baseTiles: [], overlayTiles: [], selected: null,
+  inspecting: false,
 };
 
 export interface MapHandle {
@@ -211,7 +218,7 @@ var SCENE = ${json};
 var LAYERS = ${lay};
 var LIVE = {
   position:null, headingDeg:null, target:null, track:[], waypoints:[],
-  baseTiles:[], overlayTiles:[], selected:null
+  baseTiles:[], overlayTiles:[], selected:null, inspecting:false
 };
 
 var cv = document.getElementById("c");
@@ -1531,17 +1538,12 @@ cv.addEventListener("touchcancel", endTouch, {passive:false});
 
 // ── Commands from the app ─────────────────────────────────────────────────
 function follow(){
-  if (followMe && LIVE.position){
-    var p = LIVE.position;
-    // Don't yank the camera to a fix that sits OUTSIDE the scene currently drawn.
-    // When a ranked cell elsewhere is opened via "View on map", the scene is
-    // built around that cell and the viewer's own fix is far outside it — the
-    // inspected ground must stay framed rather than snapping to the GPS dot. A
-    // 10% margin keeps normal walking (the viewer sits inside its own scene)
-    // following exactly as before. Self-scaling: no magic distance.
-    var b = SCENE.bbox, mx = (b[2]-b[0])*0.1, my = (b[3]-b[1])*0.1;
-    if (p.lng < b[0]-mx || p.lng > b[2]+mx || p.lat < b[1]-my || p.lat > b[3]+my) return;
-    cam.x = wx(p.lng); cam.y = wy(p.lat);
+  // Never follow the fix while inspecting a point elsewhere (a ranked cell
+  // opened via "View on map"): the inspected ground must stay framed, not snap
+  // to a GPS dot in a different region. A genuine far travel (not inspecting)
+  // still follows and rebuilds exactly as before.
+  if (followMe && LIVE.position && !LIVE.inspecting){
+    cam.x = wx(LIVE.position.lng); cam.y = wy(LIVE.position.lat);
   }
 }
 // A GPS fix and a compass reading arrive through this SAME call (see the React
@@ -1583,8 +1585,9 @@ window.__addTrack = function(points){
   for (var i=0;i<points.length;i++) LIVE.track.push(points[i]);
   drawDynamicOnly();
 };
-window.__setPins = function(target, waypoints, selected){
+window.__setPins = function(target, waypoints, selected, inspecting){
   LIVE.target = target; LIVE.waypoints = waypoints; LIVE.selected = selected;
+  LIVE.inspecting = !!inspecting;
   drawDynamicOnly();
 };
 window.__setTiles = function(base, overlay){
@@ -1742,8 +1745,8 @@ export const ExplorationMap = React.forwardRef<MapHandle, {
 
   React.useEffect(() => {
     if (!ready) return;
-    run(`window.__setPins(${JSON.stringify(live.target)},${JSON.stringify(live.waypoints)},${JSON.stringify(live.selected)});`);
-  }, [ready, live.target, live.waypoints, live.selected, run]);
+    run(`window.__setPins(${JSON.stringify(live.target)},${JSON.stringify(live.waypoints)},${JSON.stringify(live.selected)},${JSON.stringify(live.inspecting)});`);
+  }, [ready, live.target, live.waypoints, live.selected, live.inspecting, run]);
 
   React.useEffect(() => {
     if (!ready) return;

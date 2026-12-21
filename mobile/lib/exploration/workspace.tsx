@@ -307,7 +307,15 @@ export function MapWorkspaceProvider({ children }: { children: React.ReactNode }
     // 300 km outside the view, "recentre on the walker" and "recentre on the
     // view" each invalidate the other's box, and the workspace rebuilds the
     // scene for ever. The union can only grow, so it always settles.
-    const want = union(view ?? boxAround(at, needed), boxAround(at, needed));
+    //
+    // EXCEPT when INSPECTING a point (a ranked cell opened via "View on map").
+    // Then `at` is an explicit, fixed lookup — there is no walker-vs-view
+    // oscillation to absorb — and unioning it with the viewer's own faraway box
+    // would build one enormous scene spanning both (a 200 km pack scan + payload
+    // that froze the map). Build tightly around the inspected point instead.
+    const want = s.inspecting
+      ? boxAround(at, needed)
+      : union(view ?? boxAround(at, needed), boxAround(at, needed));
     const centre = { lat: (want[1] + want[3]) / 2, lng: (want[0] + want[2]) / 2 };
     const radius = Math.min(MAX_SCENE_RADIUS_M, Math.max(needed, bboxRadiusM(want)));
 
@@ -397,9 +405,10 @@ export function MapWorkspaceProvider({ children }: { children: React.ReactNode }
     baseTiles,
     overlayTiles,
     selected: selectedPoint,
+    inspecting: s.inspecting != null,
   }), [
     s.position, s.headingDeg, s.activeTarget, s.destination, track.points,
-    waypoints, baseTiles, overlayTiles, selectedPoint,
+    waypoints, baseTiles, overlayTiles, selectedPoint, s.inspecting,
   ]);
 
   /**
