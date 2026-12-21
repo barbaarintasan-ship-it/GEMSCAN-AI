@@ -8,6 +8,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, Pressable, ScrollView, TextInput, StyleSheet, ActivityIndicator, Alert } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { goBack } from "../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -161,7 +162,7 @@ export default function GoldProspectScreen() {
             "Shaygani maaha mid ka mid ah dhagxaanta caadiga ah ee dahabka (tusaale quartz vein, pyrite, greenstone). Qiimaynta Rajada Dahabka waxay khusaysaa dhagxaanta dahab-la-xiriira oo keliya.",
           )}
         </Text>
-        <Button title={L("Back to results", "Ku noqo natiijada")} variant="outline" onPress={() => router.back()} />
+        <Button title={L("Back to results", "Ku noqo natiijada")} variant="outline" onPress={() => goBack()} />
       </View>
     );
   }

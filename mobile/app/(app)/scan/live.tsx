@@ -29,6 +29,7 @@ import {
   Easing,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { goBack } from "../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -439,7 +440,7 @@ export default function LiveScanScreen() {
             <Ionicons name="scan-outline" size={18} color="#0B0B0C" />
             <Text style={styles.primaryButtonText}>{L("Try again", "Isku day mar kale")}</Text>
           </Pressable>
-          <Pressable style={styles.linkButton} onPress={() => router.back()}>
+          <Pressable style={styles.linkButton} onPress={() => goBack()}>
             <Text style={styles.link}>{L("Back to home", "Ku noqo bogga hore")}</Text>
           </Pressable>
         </View>
@@ -485,7 +486,7 @@ export default function LiveScanScreen() {
 
       <Pressable
         style={[styles.backButton, { top: insets.top + 8 }]}
-        onPress={() => router.back()}
+        onPress={() => goBack()}
         hitSlop={10}
         accessibilityLabel="Back"
       >

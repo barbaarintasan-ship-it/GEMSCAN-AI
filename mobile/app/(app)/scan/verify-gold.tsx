@@ -25,6 +25,7 @@ import {
   TextInput,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { goBack } from "../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -811,7 +812,7 @@ export default function GoldVerificationScreen() {
         <Button
           title={L("Back to Results", "Ku noqo Natiijada")}
           variant="outline"
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           style={{ marginTop: spacing.lg }}
         />
       )}

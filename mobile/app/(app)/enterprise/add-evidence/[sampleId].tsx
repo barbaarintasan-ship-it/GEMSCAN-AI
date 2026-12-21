@@ -16,6 +16,7 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, TextInput, Alert, Switch } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { goBack } from "../../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -133,7 +134,7 @@ export default function AddEvidenceScreen() {
         verificationStatus: status, labAccredited, notes: notes.trim() || undefined,
       });
       Alert.alert(so ? "Waa la kaydiyay" : "Saved", so ? "Caddeynta ayaa lagu daray." : "Evidence added.");
-      router.back();
+      goBack();
     } catch (err) {
       Alert.alert(so ? "Khalad" : "Error", (err as Error).message);
     } finally {
@@ -144,7 +145,7 @@ export default function AddEvidenceScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={10}>
+        <Pressable onPress={() => goBack()} hitSlop={10}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </Pressable>
         <Text style={styles.title}>{so ? "Ku Dar Caddeyn" : "Add Evidence"}</Text>

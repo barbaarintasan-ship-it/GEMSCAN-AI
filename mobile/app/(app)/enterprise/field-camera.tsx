@@ -13,6 +13,7 @@
 // This screen owns no sample state and creates nothing on the server.
 import React from "react";
 import { router, useLocalSearchParams, Stack } from "expo-router";
+import { goBack } from "../../../lib/goBack";
 import { FieldCamera, SHOT_NEEDS } from "../../../components/FieldCamera";
 import { putCapturedPhotos } from "../../../lib/captureHandoff";
 
@@ -33,8 +34,8 @@ export default function FieldCameraScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <FieldCamera
         needs={needs}
-        onDone={(photos) => { putCapturedPhotos(photos); router.back(); }}
-        onCancel={() => router.back()}
+        onDone={(photos) => { putCapturedPhotos(photos); goBack(); }}
+        onCancel={() => goBack()}
       />
     </>
   );

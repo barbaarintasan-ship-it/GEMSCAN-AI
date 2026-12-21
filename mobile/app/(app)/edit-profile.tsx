@@ -14,6 +14,7 @@ import {
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { goBack } from "../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -58,7 +59,7 @@ export default function EditProfileScreen() {
       L("Profile updated", "Profile-ka waa la cusboonaysiiyay"),
       L("Your details have been saved.", "Xogtaada waa la kaydiyay."),
     );
-    router.back();
+    goBack();
   }
 
   const field = (

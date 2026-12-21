@@ -96,7 +96,9 @@ describe("returning from capture lands on the SAME map", () => {
     // second GPS watch — on top of the one that had been running all along.
     expect(newSample).not.toMatch(/router\.replace\(\s*\{\s*pathname:\s*["'`]\/\(app\)\/explor/);
     expect(newSample).toContain("putAnalysedSample");
-    expect(newSample).toContain("router.back()");
+    // Pops back via goBack() — which calls router.back() when there is history
+    // and only falls back to a safe route when there is none — never replace().
+    expect(newSample).toMatch(/\bgoBack\(\)|\brouter\.back\(\)/);
   });
 });
 

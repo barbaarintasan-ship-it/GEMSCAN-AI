@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator, Image, RefreshControl, Pressable, Alert, Linking } from "react-native";
 import { cellToLatLng } from "h3-js";
 import { useLocalSearchParams, router } from "expo-router";
+import { goBack } from "../../../../lib/goBack";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../../../lib/supabase";
@@ -86,7 +87,7 @@ export default function SampleDetailScreen() {
               await deleteSample(String(id));
               // Back to the list, which reloads on focus and will no longer
               // carry this row.
-              router.back();
+              goBack();
             } catch (e) {
               Alert.alert(
                 so ? "Tirtiridu way fashilantay" : "Delete failed",

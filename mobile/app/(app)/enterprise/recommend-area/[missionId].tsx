@@ -14,6 +14,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, ActivityIndicator, TextInput, Alert, Switch } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { goBack } from "../../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -198,7 +199,7 @@ export default function RecommendAreaScreen() {
             : `"${area.name}" was created, spanning ${area.cellCount} H3 cells around the recommended target.`,
         );
       }
-      router.back();
+      goBack();
     } catch (err) {
       Alert.alert(so ? "Khalad" : "Error", (err as Error).message);
     } finally {
@@ -212,7 +213,7 @@ export default function RecommendAreaScreen() {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => (stage === "locate" ? router.back() : setStage(stage === "confirm" ? "review" : "locate"))}
+          onPress={() => (stage === "locate" ? goBack() : setStage(stage === "confirm" ? "review" : "locate"))}
           hitSlop={10}
         >
           <Ionicons name="chevron-back" size={24} color={colors.text} />

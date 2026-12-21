@@ -16,6 +16,7 @@ import {
   ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { goBack } from "../../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, spacing, type as t } from "../../../../lib/theme";
@@ -48,7 +49,7 @@ export default function LocalSampleScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.body}>This sample is no longer held on the device.</Text>
-        <Pressable style={styles.btn} onPress={() => router.back()}>
+        <Pressable style={styles.btn} onPress={() => goBack()}>
           <Text style={styles.btnText}>Back</Text>
         </Pressable>
       </View>

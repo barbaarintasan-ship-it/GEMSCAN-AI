@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, ScrollView, StyleSheet, Pressable, Image, Alert, ActivityIndicator } from "react-native";
 import { router, useNavigation, useLocalSearchParams, useFocusEffect } from "expo-router";
+import { goBack } from "../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -123,7 +124,7 @@ export default function NewSampleScreen() {
           Alert.alert(
             "Cannot edit",
             "A geologist has already reviewed this sample, so it can no longer be edited.",
-            [{ text: "OK", onPress: () => router.back() }],
+            [{ text: "OK", onPress: () => goBack() }],
           );
           return;
         }
@@ -153,7 +154,7 @@ export default function NewSampleScreen() {
         if (fix) setLoc(fix);
       } catch (e) {
         Alert.alert("Failed to load sample", e instanceof Error ? e.message : "Unknown error", [
-          { text: "OK", onPress: () => router.back() },
+          { text: "OK", onPress: () => goBack() },
         ]);
       } finally {
         setLoadingSample(false);
@@ -399,7 +400,7 @@ export default function NewSampleScreen() {
 
         if (fromExploration) {
           putAnalysedSample(local.serverId ?? local.localId);
-          router.back();
+          goBack();
         } else {
           router.replace("/(app)/enterprise/samples");
         }
@@ -450,7 +451,7 @@ export default function NewSampleScreen() {
         // there is no longer a navigation event to hang it on. Same pattern the
         // camera already uses to hand photographs to this form.
         putAnalysedSample(sampleId);
-        router.back();
+        goBack();
       } else {
         router.replace(`/(app)/enterprise/sample/${sampleId}`);
       }

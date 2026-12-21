@@ -30,6 +30,7 @@ import {
   ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { goBack } from "../../../lib/goBack";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -1079,7 +1080,7 @@ function Header({
   const { t } = useTranslation();
   return (
     <View style={styles.header}>
-      <Pressable onPress={() => router.back()} hitSlop={10}>
+      <Pressable onPress={() => goBack()} hitSlop={10}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />
       </Pressable>
       <View style={styles.headerText}>
